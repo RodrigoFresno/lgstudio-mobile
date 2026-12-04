@@ -163,6 +163,8 @@ export const useLevaControls = ({
       tint: { r: 255, g: 255, b: 255, a: 0 },
       shadowFactor: 15,
       step: 9,
+      // Mantém o parâmetro interno usado pelo movimento elástico, sem exibir o painel de animação.
+      springSizeFactor: 10,
     },
     controlsAPI,
     lang,
