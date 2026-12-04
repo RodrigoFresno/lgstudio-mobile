@@ -58,7 +58,6 @@ import GitHubIcon from '@mui/icons-material/GitHub';
 import PlayCircleOutlinedIcon from '@mui/icons-material/PlayCircleOutlined';
 import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
 import { useLevaControls } from './Controls';
-import { PresetControls } from './components/PresetControls/PresetControls';
 import { EditorPanel, type InteractionMode, type ShapePreset } from './EditorPanel';
 
 
@@ -984,7 +983,7 @@ function App() {
           })(),
           u_shadowExpand: controls.shadowExpand * renderScale,
           u_shadowFactor: controls.shadowFactor / 100,
-          u_shadowPosition: [-controls.shadowPosition.x * renderScale, -controls.shadowPosition.y * renderScale],
+          u_shadowPosition: [0, 10 * renderScale],
         },
         mainPass: {
           u_tint: [
@@ -1071,11 +1070,6 @@ function App() {
         isExporting={isExporting}
       />
       {levaGlobal}
-      <PresetControls
-        controls={controls}
-        controlsAPI={controlsAPI}
-        lang={lang}
-      />
       </div>
       <ResizableWindow
         disableMove
