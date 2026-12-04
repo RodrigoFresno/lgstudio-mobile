@@ -50,44 +50,12 @@ export const useLevaControls = ({
         step: 0.01,
         value: 30,
       },
-      refFresnelHardness: {
-        label: lang['editor.refFresnelHardness'],
-        min: 0,
-        max: 100,
-        step: 0.01,
-        value: 20,
-        render: () => false,
-      },
       refFresnelFactor: {
         label: lang['editor.refFresnelFactor'],
         min: 0,
         max: 100,
         step: 0.01,
         value: 20,
-      },
-      glareRange: {
-        label: lang['editor.glareRange'],
-        min: 0,
-        max: 100,
-        step: 0.01,
-        value: 30,
-        render: () => false,
-      },
-      glareHardness: {
-        label: lang['editor.glareHardness'],
-        min: 0,
-        max: 100,
-        step: 0.01,
-        value: 20,
-        render: () => false,
-      },
-      glareFactor: {
-        label: lang['editor.glareFactor'],
-        min: 0,
-        max: 120,
-        step: 0.01,
-        value: 90,
-        render: () => false,
       },
       glareConvergence: {
         label: lang['editor.glareConvergence'],
@@ -96,14 +64,6 @@ export const useLevaControls = ({
         step: 0.01,
         value: 50,
       },
-      glareOppositeFactor: {
-        label: lang['editor.glareOppositeFactor'],
-        min: 0,
-        max: 100,
-        step: 0.01,
-        value: 80,
-        render: () => false,
-      },
       glareAngle: {
         label: lang['editor.glareAngle'],
         min: -180,
@@ -111,38 +71,12 @@ export const useLevaControls = ({
         step: 0.01,
         value: -45,
       },
-      blurRadius: {
-        label: lang['editor.blurRadius'],
-        min: 1,
-        max: 200,
-        step: 1,
-        value: 1,
-        render: () => false,
-      },
-      blurEdge: {
-        label: lang['editor.blurEdge'],
-        value: true,
-        render: () => false,
-      },
-      tint: {
-        label: lang['editor.tint'],
-        value: { r: 255, b: 255, g: 255, a: 0 },
-        render: () => false,
-      },
       shadowExpand: {
         label: lang['editor.shadowExpand'],
         min: 2,
         max: 100,
         step: 0.01,
         value: 25,
-      },
-      shadowFactor: {
-        label: lang['editor.shadowFactor'],
-        min: 0,
-        max: 100,
-        step: 0.01,
-        value: 15,
-        render: () => false,
       },
       bgType: LevaContainer({
         label: lang['editor.bgType'],
@@ -197,28 +131,6 @@ export const useLevaControls = ({
           value: false,
         },
       }),
-      animationSettings: folder({
-        springSizeFactor: {
-          label: lang['editor.springSizeFactor'],
-          min: 0,
-          max: 50,
-          step: 0.01,
-          value: 10,
-        },
-      }, {
-        collapsed: true
-      }),
-      [lang['editor.debugSettings']]: folder({
-        step: {
-          label: 'Etapa de diagnóstico',
-          value: 9,
-          min: 0,
-          max: 9,
-          step: 1,
-        },
-      }, {
-        collapsed: true
-      }),
     }),
     [],
   );
@@ -239,7 +151,19 @@ export const useLevaControls = ({
   );
 
   return {
-    controls,
+    controls: {
+      ...controls,
+      refFresnelHardness: 20,
+      glareRange: 30,
+      glareHardness: 20,
+      glareFactor: 90,
+      glareOppositeFactor: 80,
+      blurRadius: 1,
+      blurEdge: true,
+      tint: { r: 255, g: 255, b: 255, a: 0 },
+      shadowFactor: 15,
+      step: 9,
+    },
     controlsAPI,
     lang,
     langName,
