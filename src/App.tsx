@@ -1077,7 +1077,6 @@ function App() {
         onExport={handleExport}
         isExporting={isExporting}
       />
-      {levaGlobal}
       </div>
       <ResizableWindow
         disableMove
