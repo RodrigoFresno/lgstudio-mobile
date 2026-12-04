@@ -1,5 +1,4 @@
 import { useControls, folder, Leva } from 'leva';
-import { LevaVectorNew } from './components/LevaVectorNew/LevaVectorNew';
 // import { LevaImageUpload } from './components/LevaImageUpload/LevaImageUpload';
 import { LevaContainer } from './components/LevaContainer/LevaContainer';
 import languages from './utils/languages';
@@ -57,6 +56,7 @@ export const useLevaControls = ({
         max: 100,
         step: 0.01,
         value: 20,
+        render: () => false,
       },
       refFresnelFactor: {
         label: lang['editor.refFresnelFactor'],
@@ -71,6 +71,7 @@ export const useLevaControls = ({
         max: 100,
         step: 0.01,
         value: 30,
+        render: () => false,
       },
       glareHardness: {
         label: lang['editor.glareHardness'],
@@ -78,6 +79,7 @@ export const useLevaControls = ({
         max: 100,
         step: 0.01,
         value: 20,
+        render: () => false,
       },
       glareFactor: {
         label: lang['editor.glareFactor'],
@@ -85,6 +87,7 @@ export const useLevaControls = ({
         max: 120,
         step: 0.01,
         value: 90,
+        render: () => false,
       },
       glareConvergence: {
         label: lang['editor.glareConvergence'],
@@ -99,6 +102,7 @@ export const useLevaControls = ({
         max: 100,
         step: 0.01,
         value: 80,
+        render: () => false,
       },
       glareAngle: {
         label: lang['editor.glareAngle'],
@@ -113,14 +117,17 @@ export const useLevaControls = ({
         max: 200,
         step: 1,
         value: 1,
+        render: () => false,
       },
       blurEdge: {
         label: lang['editor.blurEdge'],
         value: true,
+        render: () => false,
       },
       tint: {
         label: lang['editor.tint'],
         value: { r: 255, b: 255, g: 255, a: 0 },
+        render: () => false,
       },
       shadowExpand: {
         label: lang['editor.shadowExpand'],
@@ -135,14 +142,8 @@ export const useLevaControls = ({
         max: 100,
         step: 0.01,
         value: 15,
+        render: () => false,
       },
-      shadowPosition: LevaVectorNew({
-        label: lang['editor.shadowPosition'],
-        x: 0,
-        y: -10,
-        xMax: 20,
-        yMax: 20,
-      }),
       bgType: LevaContainer({
         label: lang['editor.bgType'],
         contentValue: 0,
