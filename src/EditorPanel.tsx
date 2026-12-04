@@ -212,7 +212,7 @@ export function EditorPanel(props: Props) {
         <p className={styles.hint}>A imagem agora entra na cena do renderizador antes da refração. O vidro pode dobrar, dispersar e desfocar a própria imagem, em vez de apenas exibi-la por cima.</p>
         <label className={styles.field}>
           <span>Tamanho do ícone <b>{iconSize}%</b></span>
-          <input type="range" min="10" max="95" step="1" value={iconSize} onChange={(e) => onIconSizeChange(Number(e.target.value))} disabled={!iconSrc} />
+          <input type="range" min="10" max="200" step="1" value={iconSize} onChange={(e) => onIconSizeChange(Number(e.target.value))} disabled={!iconSrc} />
         </label>
         <label className={styles.field}>
           <span>Opacidade do ícone <b>{iconOpacity}%</b></span>
@@ -228,24 +228,6 @@ export function EditorPanel(props: Props) {
             <input type="range" min="-50" max="50" step="1" value={iconOffsetY} onChange={(e) => onIconOffsetYChange(Number(e.target.value))} disabled={!iconSrc} />
           </label>
         </div>
-      </section>
-
-      <section className={styles.section}>
-        <div className={styles.sectionTitle}>COR DO VIDRO</div>
-        <div className={styles.colorRow}>
-          <input
-            aria-label="Cor do vidro"
-            type="color"
-            value={toHex(controls.tint)}
-            onChange={(e) => setControl({ tint: { ...controls.tint, ...fromHex(e.target.value) } })}
-          />
-          <span>{toHex(controls.tint).toUpperCase()}</span>
-        </div>
-        <label className={styles.field}>
-          <span>Intensidade da cor <b>{Math.round(controls.tint.a * 100)}%</b></span>
-          <input type="range" min="0" max="1" step="0.01" value={controls.tint.a} onChange={(e) => setControl({ tint: { ...controls.tint, a: Number(e.target.value) } })} />
-        </label>
-        <p className={styles.hint}>Os controles completos de refração, dispersão, Fresnel, brilho, desfoque e sombra continuam no painel original à direita.</p>
       </section>
 
       <section className={styles.exportSection}>
