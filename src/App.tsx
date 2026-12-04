@@ -337,6 +337,7 @@ function App() {
     rendererBackend: 'webgl' | 'webgpu';
     activeRenderer: IMultiPassRenderer | null;
     gpuDevice: GPUDevice | null;
+    exporting: boolean;
   }>({
     canvasWindowCtrlRef: null,
     renderRaf: null,
@@ -412,6 +413,7 @@ function App() {
     rendererBackend: 'webgl',
     activeRenderer: null,
     gpuDevice: null,
+    exporting: false,
   });
   stateRef.current.canvasInfo = canvasInfo;
   stateRef.current.controls = controls;
@@ -477,6 +479,8 @@ function App() {
       // uniforms, escala, posição, textura, blur ou estado do renderer.
       // Isso evita que o modo especial de exportação produza um vidro
       // diferente da prévia (principalmente na refração e nos reflexos).
+      stateRef.current.exporting = true;
+      await waitForFrames(2);
       const gl = canvasEl.getContext('webgl2');
       if (gl) {
         gl.finish();
@@ -518,6 +522,7 @@ function App() {
       console.error('Falha ao exportar ícone:', error);
       window.alert(error instanceof Error ? error.message : 'Não foi possível exportar o ícone.');
     } finally {
+      stateRef.current.exporting = false;
       setIsExporting(false);
     }
   };
@@ -933,6 +938,7 @@ function App() {
 
       renderer.setUniforms({
         u_resolution: [canvasInfo.width * canvasInfo.dpr, canvasInfo.height * canvasInfo.dpr],
+        u_exportTransparent: stateRef.current.exporting ? 1 : 0,
         u_dpr: canvasInfo.dpr,
         u_blurWeights: stateRef.current.blurWeights,
         u_blurRadius: Math.min(200, stateRef.current.controls.blurRadius * renderScale),
@@ -967,8 +973,10 @@ function App() {
             const canvasPixelHeight = canvasInfo.height * dpr;
             const logicalSize = Math.min(shapeSizeSpring.x, shapeSizeSpring.y) * renderScale * (stateRef.current.iconSize / 100);
             const ratio = Math.max(0.0001, stateRef.current.iconTextureRatio || 1);
-            const logicalWidth = ratio >= 1 ? logicalSize : logicalSize * ratio;
-            const logicalHeight = ratio >= 1 ? logicalSize / ratio : logicalSize;
+            // Cover the glass shape instead of contain: at 95%, the artwork
+            // reaches the full inner width/height and excess is clipped by SDF.
+            const logicalWidth = ratio >= 1 ? logicalSize * ratio : logicalSize;
+            const logicalHeight = ratio >= 1 ? logicalSize : logicalSize / ratio;
             // Use the animated glass center (same spring coordinates as the SDF),
             // so the artwork remains attached while the glass is moved.
             const centerX = mouseSpring.x + (stateRef.current.iconOffsetX / 100) * shapeSizeSpring.x * renderScale * dpr;
