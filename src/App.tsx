@@ -473,54 +473,39 @@ function App() {
     if (!canvasEl || isExporting) return;
     setIsExporting(true);
 
-    const originalCanvasInfo = { ...canvasInfo };
-    const originalPosition = { ...shapePositionRef.current };
-    const originalMode = interactionMode;
-    const widthScale = (exportSize * 0.82) / Math.max(controls.shapeWidth, controls.shapeHeight);
-
     try {
+      // Exporta exatamente o frame que o usuário está vendo. Não altera
+      // uniforms, escala, posição, textura, blur ou estado do renderer.
+      // Isso evita que o modo especial de exportação produza um vidro
+      // diferente da prévia (principalmente na refração e nos reflexos).
       const gl = canvasEl.getContext('webgl2');
-      const maxTextureSize = stateRef.current.rendererBackend === 'webgpu'
-        ? stateRef.current.gpuDevice?.limits.maxTextureDimension2D
-        : gl?.getParameter(gl.MAX_TEXTURE_SIZE);
-      if (maxTextureSize && exportSize > maxTextureSize) {
-        throw new Error(`A resolução escolhida excede o limite deste dispositivo (${maxTextureSize}px).`);
-      }
-      stateRef.current.renderScale = widthScale;
-      stateRef.current.blurWeights = computeGaussianKernelByRadius(Math.min(200, controls.blurRadius * widthScale));
-      // Export always ignores preview backgrounds, regardless of the selected thumbnail.
-      stateRef.current.activeRenderer?.setUniform('u_exportTransparent', 1);
-      const centered = { x: exportSize / 2, y: exportSize / 2 };
-      shapePositionRef.current = centered;
-      setShapePosition(centered);
-      const pointer = { x: exportSize / 2, y: exportSize / 2 };
-      stateRef.current.canvasPointerPos = pointer;
-      stateRef.current.mouseSpring.set(pointer);
-      setCanvasInfo({ width: exportSize, height: exportSize, dpr: 1 });
-      await waitForFrames(4);
-      // Wait for GPU work to finish before reading the canvas. This avoids
-      // capturing an unfinished/black frame at high resolutions.
-      if (stateRef.current.rendererBackend === 'webgpu') {
-        await stateRef.current.gpuDevice?.queue.onSubmittedWorkDone();
+      if (gl) {
+        gl.finish();
       } else {
-        canvasEl.getContext('webgl2')?.finish();
+        await stateRef.current.gpuDevice?.queue.onSubmittedWorkDone();
       }
 
       const output = document.createElement('canvas');
       output.width = exportSize;
       output.height = exportSize;
-      const ctx = output.getContext('2d');
+      const ctx = output.getContext('2d', { alpha: true });
       if (!ctx) throw new Error('Não foi possível criar a imagem de exportação.');
 
-      // Export the renderer's own frame without applying a second geometric
-      // mask. The SDF/Liquid Glass shader already defines the exact silhouette
-      // and its antialiased edge; clipping again with a Canvas2D path changes
-      // the corner curvature and cuts the refraction/glare differently.
+      // O canvas de origem já contém o resultado final do shader, inclusive
+      // transparência alfa. Apenas redimensionamos esse mesmo frame para a
+      // resolução escolhida, sem recalcular nem simplificar o efeito.
       ctx.clearRect(0, 0, exportSize, exportSize);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(canvasEl, 0, 0, exportSize, exportSize);
 
       const blob = await new Promise<Blob>((resolve, reject) => {
-        output.toBlob((value) => value ? resolve(value) : reject(new Error('O navegador não conseguiu gerar o PNG.')), 'image/png');
+        output.toBlob(
+          (value) => value
+            ? resolve(value)
+            : reject(new Error('O navegador não conseguiu gerar o PNG.')),
+          'image/png',
+      );
       });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -534,22 +519,6 @@ function App() {
       console.error('Falha ao exportar ícone:', error);
       window.alert(error instanceof Error ? error.message : 'Não foi possível exportar o ícone.');
     } finally {
-      stateRef.current.renderScale = 1;
-      stateRef.current.activeRenderer?.setUniform('u_exportTransparent', 0);
-      stateRef.current.blurWeights = computeGaussianKernelByRadius(controls.blurRadius);
-      setCanvasInfo(originalCanvasInfo);
-      shapePositionRef.current = originalPosition;
-      setShapePosition(originalPosition);
-      const restorePointer = {
-        x: originalPosition.x * originalCanvasInfo.dpr,
-        y: (originalCanvasInfo.height - originalPosition.y) * originalCanvasInfo.dpr,
-      };
-      stateRef.current.canvasPointerPos = restorePointer;
-      stateRef.current.mouseSpring.set(restorePointer);
-      if (originalMode === 'center') {
-        setInteractionMode('center');
-      }
-      await waitForFrames(2);
       setIsExporting(false);
     }
   };
