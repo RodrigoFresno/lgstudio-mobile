@@ -123,7 +123,9 @@ void main() {
       float glassMask = 1.0 - smoothstep(-shapeEdgeAa, shapeEdgeAa, shapeDistance);
       float artworkAlpha = iconPixel.a * clamp(u_iconOpacity, 0.0, 1.0) * glassMask;
       bgColor = mix(bgColor, iconPixel.rgb, artworkAlpha);
-      bgAlpha = artworkAlpha;
+      // Keep the glass surface available to the refraction pass even where
+      // the uploaded artwork itself contains transparent pixels.
+      bgAlpha = glassMask;
     }
   }
 
