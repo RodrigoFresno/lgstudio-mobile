@@ -212,7 +212,7 @@ export function EditorPanel(props: Props) {
         <p className={styles.hint}>A imagem agora entra na cena do renderizador antes da refração. O vidro pode dobrar, dispersar e desfocar a própria imagem, em vez de apenas exibi-la por cima.</p>
         <label className={styles.field}>
           <span>Tamanho do ícone <b>{iconSize}%</b></span>
-          <input type="range" min="10" max="200" step="1" value={iconSize} onChange={(e) => onIconSizeChange(Number(e.target.value))} disabled={!iconSrc} />
+          <input type="range" min="10" max="1000" step="1" value={iconSize} onChange={(e) => onIconSizeChange(Number(e.target.value))} disabled={!iconSrc} />
         </label>
         <label className={styles.field}>
           <span>Opacidade do ícone <b>{iconOpacity}%</b></span>
