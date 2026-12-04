@@ -133,7 +133,8 @@ fn fs_main(@builtin(position) frag_coord: vec4f, @location(0) v_uv: vec2f) -> @l
       let glassMask = 1.0 - smoothstep(-shapeEdgeAa, shapeEdgeAa, shapeDistance);
       let artworkAlpha = iconPixel.a * clamp(u.u_iconOpacity, 0.0, 1.0) * glassMask;
       bgColor = mix(bgColor, iconPixel.rgb, artworkAlpha);
-      bgAlpha = artworkAlpha;
+      // Preserve the glass surface for refraction across transparent source pixels.
+      bgAlpha = glassMask;
     }
   }
 
